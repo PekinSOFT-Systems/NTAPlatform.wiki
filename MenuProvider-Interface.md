@@ -30,7 +30,7 @@ public class MyMenu implements MenuProvider {
 }
 ```
 ##### getPosition()
-The position on the menu bar that the generated menu should occupy. It is important to note that the NTA Platform provides the File, Edit, View, Tools, and Help menus and sets their `position` values such that they will always be displayed in a specific order on the toolbar, in compliance with well-established GUI standards. In other words, no matter the position that this `MenuItemProvider` sets for itself, it will never be placed:
+The position on the menu bar that the generated menu should occupy. It is important to note that the NTA Platform provides the File, Edit, View, Tools, and Help menus and sets their `position` values such that they will always be displayed in a specific order on the toolbar, in compliance with well-established GUI standards. In other words, no matter the position that this `MenuProvider` sets for itself, it will never be placed:
 
 - Left of the File menu
 - Between the File and Edit menus
