@@ -7,7 +7,9 @@ However, providing a top-level menu is not something that every module needs to 
 The `MenuProvider` interface allows modules to provide a top-level menu to the Foundation module's menu bar.
 
 See: [`getName()`](#getName)
+
 See: [`getPosition()`](#getPosition)
+
 See: [`getText()`](#getText)
 
 ##### `getName()`
