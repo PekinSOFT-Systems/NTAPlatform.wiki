@@ -1,4 +1,4 @@
-# Welcome to the Northwind Traders Basic Edition Platform wiki!
+# Welcome to the Northwind Traders Basic Edition Platform!
 ## [Developers' Portal]()
 
 This wiki is designed to be useful to contributing developers who are helping with the basic feature set of the Northwind Traders Basic Edition, and for those who wish to contribute third-party feature modules to the application via the NTA Platform.
