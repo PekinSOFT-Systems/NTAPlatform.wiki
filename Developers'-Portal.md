@@ -3,3 +3,4 @@ The Developers' Portal of the Northwind Traders Basic Edition Platform wiki cont
 
 ## API Help Pages
 - [The `MenuProvider` Interface](https://github.com/GSUnitedLabs/NTAPlatform/wiki/MenuProvider-Interface)
+- [The `MenuItemProvider` Interface](https://github.com/GSUnitedLabs/NTAPlatform/wiki/MenuItemProvider-Interface)
