@@ -64,6 +64,10 @@ public class MyMenu implements MenuProvider {
 
     @Override
     public String getText() {
+        /* Best Practice: Use a resource file with the same name as the class, "MyMenu", which is located
+         * in a sub-package of the package in which "MyClass" is located, named "resources". This will
+         * allow the NTA Platform to inject the properties, thereby allowing for I18N of the application.
+         */
         return Application.getContext().getResourceMap().getString("MyMenu.text");
     }
 
