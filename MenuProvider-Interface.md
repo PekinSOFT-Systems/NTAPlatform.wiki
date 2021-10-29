@@ -35,8 +35,6 @@ See: [`getName()`](#getName)
 
 See: [`getPosition()`](#getPosition)
 
-See: [`getText()`](#getText)
-
 ##### `getName()`
 Retrieves the name for the generated `javax.swing.JMenu`. Typically, the name of the menu is the menu text (in lowercase) with the word "Menu" appended to the end of it. This is the standard that Northwind Traders and the NTA Platform follows.
 ###### Returns
@@ -80,4 +78,23 @@ public class MyMenu implements MenuProvider {
 }
 ```
 ##### getText()
-The text that is displayed on the menu. Typically, the menu text is a short, one-word value that encompasses the action commands that may be found within it. For example, the standard Edit menu encloses common commands for editing values, such as Cut, Copy, Paste, Delete, etc. When selecting a name for the menu, its over-arching category should be seriously considered.
+The text to display on the generated menu. *Best Practice* is to use the resources file for the class to store the text for easy I18N of the UI.
+###### Returns
+the menu's text
+###### Example implementation
+```java
+public class MyMenu implements MenuProvider {
+
+    @Override
+    public String getText() {
+        return Application
+                .getInstance()
+                .getContext()
+                .getResourceMap(getClass())
+                .getString("text");
+    }
+
+    // ...the rest of the methods to follow ...
+
+}
+```
