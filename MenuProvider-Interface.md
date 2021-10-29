@@ -90,6 +90,8 @@ public class MyMenu implements MenuProvider {
         return Application
                 .getInstance()
                 .getContext()
+                // By using the getClass() method to pass the class to the
+                //+ getResourceMap() method, copy and paste will be a breeze.
                 .getResourceMap(getClass())
                 .getString("text");
     }
