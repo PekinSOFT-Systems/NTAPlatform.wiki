@@ -56,6 +56,31 @@ public class MyMenu implements MenuProvider {
 ```
 ##### getText()
 The text that is displayed on the menu. Typically, the menu text is a short, one-word value that encompasses the action commands that may be found within it. For example, the standard Edit menu encloses common commands for editing values, such as Cut, Copy, Paste, Delete, etc. When selecting a name for the menu, its over-arching category should be seriously considered.
+
+***Best Practice***: The NTA Platform has a `ResourceManager` and `ResourceMap` class that processes resource files (standard Java Properties, `*.properties`, files) to inject property values into the various GUI
+components. Therefore, the best practice is to always use a resource file to supply property values for the various components that make up a module.
+
+Resource files should be named the same as the class for which the resource file contains resources. For example, `<ClassName>.properties`, would be the resource file for the class `<ClassName>.java`.
+Furthermore, the location of the resource files is key, they should always be located in a sub-package of the class for which they provide property values. For example, `com.my.example.MyClass.java`
+is in the package `com.my.example`, so its resource file would need to be in a sub-package, *named **resources***, below the class' package, such as `com.my.example.resources.MyClass.properties`.
+
+So, for a `MenuProvider` named "MyMenu" located in the package `com.example.MyMenu.java`, the resources file for it would need to be `com.example.resources.MyMenu.properties`.
+
+As already mentioned, the resources files allow the application to inject the component properties into the components at run-time, thereby allowing for easy I18N processing. When it is said that
+"the application injects component properties into the components", this does not just include text/string properties. If the menu would need an icon, it could be set via the resource file as well.
+The contents of a resource file for a menu named "MyMenu", with text and an icon, would look like this:
+
+```
+# Properties located in a file called MyMenu.properties in a sub package 
+# of the class file's package, called resources.
+text=MenuText
+icon=/fully/qualified/path/to/icon.png
+
+# OR, for a relative path to a sub-package of the resources sub-package:
+icon=path/to/icon.png
+```
+
+By using the resource injection feature of the NTA Platform, the classes (as well as the generated `javax.swing.JMenu`) will be all set to be internationalized from the start.
 ###### Returns
 the menu text
 ###### Example usage
@@ -64,10 +89,7 @@ public class MyMenu implements MenuProvider {
 
     @Override
     public String getText() {
-        /* Best Practice: Use a resource file with the same name as the class, "MyMenu", which is located
-         * in a sub-package of the package in which "MyClass" is located, named "resources". This will
-         * allow the NTA Platform to inject the properties, thereby allowing for I18N of the application.
-         */
+        // Using the Best Practice here...
         return Application.getContext().getResourceMap().getString("MyMenu.text");
     }
 
