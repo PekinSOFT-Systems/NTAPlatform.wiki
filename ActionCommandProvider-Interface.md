@@ -25,7 +25,7 @@ icon=path/to/icon.png
 
 By using the resource injection feature of the NTA Platform, the classes (as well as the generated `javax.swing.JMenuItem`) will be all set to be internationalized from the start.
 
-See: [`getName()`](#getName)
+See: [~~`getName()`~~](#getName)
 
 See: [`getPosition()`](#getPosition)
 
@@ -37,12 +37,18 @@ See: [`getOwner()`](#getOwner)
 
 See: [`getMethodName()`](#getMethodName)
 
-See: [`separatorBefore()`[(#separatorBefore)
+See: [`separatorBefore()`](#separatorBefore)
 
 See: [`separatorAfter()`](#separatorAfter)
 
-##### `getName`
-Retrieves the name for the generated `javax.swing.JMenuItem` and `javax.swing.JButton`. Typically, the name of the menu item is the menu item text (in lowercase) with the words "MenuItem" appended to the end of it. Likewise, for a `JButton`, the name would be either the text that is displayed on the button or the method that it invokes, with the word "Button" appended to it. This is the standard that Northwind Traders and the NTA Platform follows.
+##### ~~`getName`~~
+**Deprecated**
+
+*This method has been deprecated due to changes in the API that allow an `ActionCommandProvider` to provide both a menu item (default) and, possibly, a toolbar button. The method is marked for removal for the NTA Platform version 1.5, as the Platform will begin using the `getMethodName` value for the `ActionCommandProvider`'s base name.*
+
+***For the time being, we suggest that implementations return `null` or `getMethodName` from the `getName` method.***
+
+Retrieves the name for the generated `javax.swing.JMenuItem` and `javax.swing.JButton`. Typically, the name of the menu item is the menu item text (in lowercase) with the words "MenuItem" appended to the end of it. However, for `ActionCommandProvider`s, the name is typically the name of the method executed by the action command, with either "MenuItem" or "Button" appended to it.
 
 Since a method may only return one name, all that needs to be returned by `setName` is the base name of the menu item or button. For example, if the menu item and button is to exit the application (provided by the NTA Platform, and implemented as in this example), then all that needs to be returned from `getName` is "exit":
 ```java
@@ -59,11 +65,11 @@ public class ExitActionCommand implements ActionCommandProvider {
 the name for the generated menu item
 ###### Example usage
 ```java
-public class MyMenuItem implements ActionCommandProvider {
+public class MyActionCommand implements ActionCommandProvider {
 
     @Override
     public String getName() {
-        return getText().toLowerCase() + "MenuItem";
+        return getMethodName();
     }
 
     // ... the rest of the methods to follow ...
@@ -104,7 +110,7 @@ the text to use to override that set by the assigned `javax.swing.Action`, `-1` 
 ###### Example implementation
 *To let the `javax.swing.Action` text remain*:
 ```java
-public class MyMenuItem implements ActionCommandProvider {
+public class MyActionCommand implements ActionCommandProvider {
 
     @Override
     public String getTextOverride() {
@@ -119,7 +125,7 @@ public class MyMenuItem implements ActionCommandProvider {
 ```
 *To clear the text set by `javax.swing.Action`* (primarily for toolbar buttons):
 ```java
-public class MyMenuItem implements ActionCommandProvider {
+public class MyActionCommand implements ActionCommandProvider {
 
     @Override
     public String getTextOverride() {
@@ -132,7 +138,7 @@ public class MyMenuItem implements ActionCommandProvider {
 ```
 *To provide alternative text, instead of that set by `javax.swing.Action`*:
 ```java
-public class MyMenuItem implements ActionCommandProvider {
+public class MyActionCommand implements ActionCommandProvider {
 
     @Override
     public String getTextOverride() {
@@ -143,7 +149,7 @@ public class MyMenuItem implements ActionCommandProvider {
 
 }
 ```
-##### getPosition()
+##### `getPosition()`
 The position on the menu that the generated menu item should occupy. It is important to note that the NTA Platform provides the File: Exit; Edit: Cut, Copy, Paste, Delete; Tools: Options; and Help: Contents, Index, and About menus and sets their `position` values such that they will always be displayed in a specific order on the menu, in compliance with well-established GUI standards. In other words, no matter the position that this `ActionCommandProvider` sets for itself, it will never be placed:
 
 - Exit will always be the bottom-most menu item in the File menu, and the left-most button on the toolbar
@@ -158,7 +164,7 @@ NTA Platform standards dictate that menu positions, as well as positions for men
 the menu item's requested position on the menu
 ###### Example usage
 ```java
-public class MyMenu implements ActionCommandProvider {
+public class MyActionCommand implements ActionCommandProvider {
 
     @Override
     public int getPosition() {
@@ -183,7 +189,7 @@ NTA Platform standards dictate that menu positions, as well as positions for men
 the menu item's requested position on the menu
 ###### Example usage
 ```java
-public class MyMenu implements ActionCommandProvider {
+public class MyActionCommand implements ActionCommandProvider {
 
     @Override
     public int getButtonPosition() {
@@ -194,3 +200,61 @@ public class MyMenu implements ActionCommandProvider {
 
 }
 ```
+##### `getOwner`
+The name of the menu into which this `ActionCommand` should be placed. The menu's *name* property value should be used here. If menu the command should be placed into is the "File" menu, then `getOwner` should return "fileMenu".
+
+***Note***: The NTA Platform is very standardized in the naming conventions used for components. The component name is always the component type, such as `Button`, `Panel`, `Menu`, `MenuItem`, etc., without the 'J' from the component class name, preceded by the function of the component. For example, the File menu's name is "fileMenu", the Exit command's name is "exitMenuItem" on the File menu and "exitButton" on the toolbar. The component's function (the lower-case or camel-case portion) is typically the name of the method that is executed by the component, for `ActionCommand`s. So, if the `ActionCommand` is to execute a method named `getAllInstances`, then `getOwner` would return the value "getAllInstances`, which will be prepended to the name of the component that is created by the NTA Platform. If only a menu item is being created (in other words `providesToolbarButton` returns `false`) then the generated menu item would have the name `getAllInstancesMenuItem`.
+
+*These standards are strictly followed, and guaranteed to be correct, for all modules created by GS United Labs. We simply ask that third-party module developers also follow these standards.*
+###### Returns
+the name of the method executed by this `ActionCommand`, also referred to as the component's base name
+###### Example implementation
+```java
+public class MyActionCommand implements ActionCommandProvider {
+
+    @Override
+    public String getOwner() {
+        return "fileMenu";
+    }
+
+    // ... the rest of the methods to follow ...
+}
+```
+##### `getMethodName()`
+Retrieves the name of the method this `ActionCommand` is to execute. The method name returned by this method should be a method decorated by the `@Action` annotation. The NTA Platform loads all methods decorated by `@Action` into a `javax.swing.ActionMap` so that individual actions may be easily located. The name of an `@Action` method is the key in the `ActionMap` for retrieving the associated `javax.swing.Action`.
+
+Because the NTA Platform uses `Action`s for menu items and toolbar buttons generated by `ActionCommandProvider`s, the properties are set by the `Action`, instead of needing to be "manually" set by the component generator.
+###### Returns
+the name of the `@Action` decorated method this `ActionCommandProvider` is to execute
+###### Example implementation
+```java
+public class MyActionCommand implements ActionCommandProvider {
+
+    @Override
+    public String getMethodName() {
+        return "myAction";
+    }
+
+    // ... the rest of the methods to follow ...
+}
+```
+##### `separatorAfterMenu()`
+Determines whether or not there should be a separator placed on the `getOwner` menu *after* to the generated menu item being added. 
+
+Once the entire menu is generated, and all items have been added to it, the menu item generator checks to see if the last item on the menu (`menu.getMenuComponent(menu.getMenuComponentCount() - 1)`) is an instance of `javax.swing.JSeparator`. If it is, it is removed. Therefore, if it is unsure whether the menu item being provided is the last menu item in a given menu, `separatorAfterMenu` can still return `true`, with no worry that the last item on the menu will be a separator.
+###### Returns
+`true` to place a separator after to (or below) the generated menu item
+##### `separatorBeforeMenu()`
+Determines whether or not there should be a separator placed on the `getOwner` menu *prior* to the generated menu item being added. 
+
+The menu item generator checks if the last item added to the menu is a `javax.swing.JSeparator` ***before*** adding the separator. This prevents the instance where the last added menu item had `separatorAfterMenu` return `true`, causing multiple separators being added together. In other words, if the last item added to the menu was a `JSeparator`, then the return from `separatorBeforeMenu` will be ignored.
+
+Also, once the entire menu is generated, and all items have been added to it, the menu item generator checks the first item to see if it is an instance of `JSeparator`. If it is, it is removed so that no menu has a separator as the top item. Therefore, even if it is not sure that the generated menu item will be the first item on the menu, it is still safe to have `separatorBeforeMenu` return `true`.
+###### Returns
+`true` to place a separator prior to (or above) the generated menu item
+##### `providesToolbarButton()`
+Determines if a toolbar button will also be generated, along with a menu item. It is very common for a menu item to also have an associated toolbar button, especially when the action executed by the menu item is commonly used by the user. The toolbar button provides an easier, quicker access to the menu command.
+
+However, it is rare that a toolbar button does not have a menu item associated with it. In those rare instances, the [`ToolbarButtonProvider`]() interface may be used to provide one.
+###### Returns
+`true` if a toolbar button should also be generated for this `ActionCommandProvider`
