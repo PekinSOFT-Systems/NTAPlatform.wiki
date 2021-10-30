@@ -39,26 +39,6 @@ See: [`getName()`](#getName)
 
 See: [`getPosition()`](#getPosition)
 
-##### `getMnemonic()
-Retrieves the character to use for the mnemonic on the menu text.
-
-###### Returns
-the mnemonic character
-###### Example implementation
-```java
-public class MyMenu implements MenuProvider {
-  
-    @Override
-    public char getMnemonic() {
-        return Application
-                .getInstance()
-                .getContext()
-                // By using the getClass() method to pass the class to the
-                //+ getResourceMap() method, copy and paste will be a breeze.
-                .getResourceMap(getClass())
-                .getChar("text");
-
-
 ##### `getName()`
 Retrieves the name for the generated `javax.swing.JMenu`. Typically, the name of the menu is the menu text (in lowercase) with the word "Menu" appended to the end of it. This is the standard that Northwind Traders and the NTA Platform follows.
 ###### Returns
